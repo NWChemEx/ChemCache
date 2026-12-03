@@ -44,6 +44,8 @@ PLUGIN_CTOR(ChemCache) {
     // Submodules ChemCache does not provide come from these plugins, if loaded
     set_preferred_providers("integrals");
 
+    default_submod_from("integrals", density_mods::atomic_density_key,
+                        "UQ Initializer", "UQ Initializer");
     default_submod_from("integrals", "sto-3g atomic density matrix",
                         "UQ Initializer", "UQ Initializer");
 }

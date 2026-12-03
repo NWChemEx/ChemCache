@@ -26,13 +26,14 @@ constants, molecular geometries, *etc.*.
 
 # Repo structure
 
-ChemCache has two release branches: `master` and `generated_data`. `master` only
-version controls the scripts for obtaining the reference data and the scripts
-for generating the source files. `generated_data` additionally contains the
-reference data and generated source files. Users of the repo can use whichever
-branch of the repo is more convenient for them, as the branches are
-automatically synchronized (*i.e*, changes to `master` will automatically cause
-`generated_data` to be updated).
+ChemCache embeds its reference data in the library. At configure time,
+`utils/data_management/pack_data.py` writes the data as C++ source in the build
+directory. Basis sets come from the pinned `basis_set_exchange` Python package
+(the list of shipped sets is `reference_data/basis_sets.txt`); molecules and
+atomic density matrices come from the files in `reference_data`. Every basis
+set is shipped by default. See the
+[embedded data design](https://nwchemex.github.io/ChemCache/design/embedded_data.html)
+for details.
 
 # Installation
 
