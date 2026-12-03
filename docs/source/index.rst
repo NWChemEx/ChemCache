@@ -21,6 +21,7 @@ ChemCache
    :caption: Contents:
 
    installation
+   terminology
    design
 
 .. toctree::
