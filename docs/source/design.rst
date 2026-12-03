@@ -18,6 +18,11 @@ ChemCache Design
 
 This page details some of the decisions made in designing ChemCache.
 
+.. toctree::
+   :maxdepth: 1
+
+   design/embedded_data
+
 **************************
 Generation of Source Files
 **************************
