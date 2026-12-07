@@ -1,0 +1,261 @@
+data_management.pack_data
+=========================
+
+.. py:module:: data_management.pack_data
+
+.. autoapi-nested-parse::
+
+   Writes ChemCache's embedded data as header-free C++ source.
+
+   CMake runs this script at configure time. Each sub-command reads one kind of
+   reference data, validates and normalizes it, and writes a ``.cpp`` file
+   defining the arrays declared in ``cxx/src/chemcache/data/records.hpp``.
+
+   Usage
+   -----
+
+   ::
+
+      pack_data.py bases BASIS_LIST OUTPUT
+      pack_data.py molecules MOLECULE_DIR OUTPUT
+      pack_data.py densities DENSITY_DIR BASIS_LIST OUTPUT
+
+   Basis sets come from the ``basis_set_exchange`` package, which must be the
+   version in ``BSE_VERSION``. Molecules come from ``.xyz`` files (Angstrom) and
+   atomic density matrices from ``.dat`` files, each named after its basis set.
+   The output file is only rewritten if its contents change, so re-configuring
+   does not trigger a rebuild.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   data_management.pack_data.BSE_VERSION
+   data_management.pack_data.ROLES
+   data_management.pack_data.ANG2AU
+   data_management.pack_data.VALUES_PER_LINE
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   data_management.pack_data._bse
+   data_management.pack_data.element_z
+   data_management.pack_data.read_basis_list
+   data_management.pack_data.normalize_basis
+   data_management.pack_data.n_aos
+   data_management.pack_data.read_xyz
+   data_management.pack_data.read_dat
+   data_management.pack_data.pack_bases
+   data_management.pack_data.pack_molecules
+   data_management.pack_data.pack_densities
+   data_management.pack_data.write_if_changed
+   data_management.pack_data._to_float
+   data_management.pack_data._stem
+   data_management.pack_data._sorted_names
+   data_management.pack_data._struct
+   data_management.pack_data._names_array
+   data_management.pack_data._array
+   data_management.pack_data._source
+   data_management.pack_data._glob
+   data_management.pack_data.main
+
+
+Module Contents
+---------------
+
+.. py:data:: BSE_VERSION
+   :value: '0.12'
+
+
+.. py:data:: ROLES
+
+.. py:data:: ANG2AU
+   :value: 1.8897161646320724
+
+
+.. py:data:: VALUES_PER_LINE
+   :value: 4
+
+
+.. py:function:: _bse()
+
+   Imports basis_set_exchange and checks that it is the pinned version.
+
+   :return: The basis_set_exchange module.
+   :raises SystemExit: If the package is missing or has the wrong version.
+
+
+.. py:function:: element_z(symbol)
+
+   Returns the atomic number of an element symbol (any case).
+
+   :param symbol: The element symbol, e.g., ``"he"`` or ``"He"``.
+   :type symbol: str
+   :return: The atomic number.
+   :rtype: int
+   :raises ValueError: If @p symbol is not an element symbol.
+
+
+.. py:function:: read_basis_list(path)
+
+   Reads the names of the basis sets to ship.
+
+   :param path: File with one BSE basis set name per line. Blank lines and
+       lines starting with ``#`` are ignored.
+   :type path: str
+   :return: The names, in file order.
+   :rtype: list of str
+
+
+.. py:function:: normalize_basis(bse_basis, name)
+
+   Converts a basis set in the BSE JSON schema to ChemCache's shells.
+
+   General contractions are split into one shell per contraction, and a
+   shell with several angular momenta (e.g., SP) into one shell per angular
+   momentum. Primitives whose coefficient is zero are dropped from a shell.
+
+   :param bse_basis: The basis set, as returned by ``get_basis``.
+   :type bse_basis: dict
+   :param name: The basis set's name, used in error messages.
+   :type name: str
+   :return: The BSE role, and a dict from atomic number to a list of shells.
+       Each shell is ``(l, pure, exponents, coefficients)``.
+   :rtype: tuple(str, dict)
+   :raises ValueError: If the role is not shipped, or the basis set has an
+       ECP or a function type ChemCache can not represent.
+
+
+.. py:function:: n_aos(shells)
+
+   The number of AOs in a list of shells from normalize_basis.
+
+   :param shells: The shells of one element.
+   :type shells: list
+   :return: The number of AOs.
+   :rtype: int
+
+
+.. py:function:: read_xyz(path)
+
+   Reads a molecule from an ``.xyz`` file.
+
+   :param path: The file. Coordinates are in Angstrom.
+   :type path: str
+   :return: The atoms, as ``(Z, x, y, z)`` with coordinates in bohr.
+   :rtype: list of tuple
+
+
+.. py:function:: read_dat(path)
+
+   Reads atomic density matrices from a ``.dat`` file.
+
+   Each element starts with a line holding only its symbol, followed by the
+   matrix's values, row by row, until a blank line.
+
+   :param path: The file.
+   :type path: str
+   :return: A dict from atomic number to the matrix's dimension and values.
+   :rtype: dict
+   :raises ValueError: If a matrix is not square.
+
+
+.. py:function:: pack_bases(names, get_basis)
+
+   Makes the source defining the basis set arrays.
+
+   :param names: The basis sets to ship.
+   :type names: list of str
+   :param get_basis: Returns the BSE JSON of the basis set with a name.
+   :type get_basis: function
+   :return: The source.
+   :rtype: str
+
+
+.. py:function:: pack_molecules(paths)
+
+   Makes the source defining the molecule arrays.
+
+   :param paths: The ``.xyz`` files. Each molecule is named after its file.
+   :type paths: list of str
+   :return: The source.
+   :rtype: str
+
+
+.. py:function:: pack_densities(paths, get_basis)
+
+   Makes the source defining the atomic density matrix arrays.
+
+   :param paths: The ``.dat`` files. Each is named after its basis set.
+   :type paths: list of str
+   :param get_basis: Returns the BSE JSON of the basis set with a name.
+   :type get_basis: function
+   :return: The source.
+   :rtype: str
+   :raises ValueError: If an element has no basis functions in the basis
+       set, or its matrix's dimension is not the element's number of AOs.
+
+
+.. py:function:: write_if_changed(path, text)
+
+   Writes @p text to @p path, unless @p path already holds it.
+
+   :param path: The file to write.
+   :type path: str
+   :param text: The contents.
+   :type text: str
+
+
+.. py:function:: _to_float(text)
+
+   Converts a number in a data file, possibly in Fortran's D notation.
+
+
+.. py:function:: _stem(path)
+
+   The name of a file without its directory and extension.
+
+
+.. py:function:: _sorted_names(names)
+
+   Sorts names byte-wise, as the C++ lookups expect.
+
+
+.. py:function:: _struct(fields)
+
+   Formats a tuple as a brace-enclosed C++ initializer.
+
+
+.. py:function:: _names_array(variable, records)
+
+   Formats the name records of one kind of data.
+
+
+.. py:function:: _array(type_name, variable, values, fmt)
+
+   Formats an array, and its size, as C++ definitions.
+
+   :raises ValueError: If @p values is empty, since C++ has no empty arrays.
+
+
+.. py:function:: _source(*arrays)
+
+   Assembles a generated source file from formatted arrays.
+
+
+.. py:function:: _glob(directory, extension)
+
+   The files in @p directory (recursively) with @p extension, sorted.
+
+
+.. py:function:: main(argv=None)
+
+   Entry point. See the module docstring for the usage.
+
+

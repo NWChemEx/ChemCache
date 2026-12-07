@@ -1,0 +1,530 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>data_management.pack_data &mdash; ChemCache 0.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module API" href="../../../module_api/index.html" />
+    <link rel="prev" title="data_management.helper_fxns" href="../helper_fxns/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            ChemCache
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../terminology.html">ChemCache Terminology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../design.html">ChemCache Design</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">APIs:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">data_management</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../generate_atomicinfo/index.html">data_management.generate_atomicinfo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../generate_elec_configs/index.html">data_management.generate_elec_configs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../helper_fxns/index.html">data_management.helper_fxns</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">data_management.pack_data</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#usage">Usage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#attributes">Attributes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#functions">Functions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../module_api/index.html">Module API</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://nwchemex.github.io/ChemCache/chemcache_cxx_api/index.html">C++ API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">ChemCache</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">data_management</a></li>
+      <li class="breadcrumb-item active">data_management.pack_data</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/autoapi/data_management/pack_data/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-data_management.pack_data">
+<span id="data-management-pack-data"></span><h1>data_management.pack_data<a class="headerlink" href="#module-data_management.pack_data" title="Link to this heading"></a></h1>
+<p>Writes ChemCache’s embedded data as header-free C++ source.</p>
+<p>CMake runs this script at configure time. Each sub-command reads one kind of
+reference data, validates and normalizes it, and writes a <code class="docutils literal notranslate"><span class="pre">.cpp</span></code> file
+defining the arrays declared in <code class="docutils literal notranslate"><span class="pre">cxx/src/chemcache/data/records.hpp</span></code>.</p>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pack_data</span><span class="o">.</span><span class="n">py</span> <span class="n">bases</span> <span class="n">BASIS_LIST</span> <span class="n">OUTPUT</span>
+<span class="n">pack_data</span><span class="o">.</span><span class="n">py</span> <span class="n">molecules</span> <span class="n">MOLECULE_DIR</span> <span class="n">OUTPUT</span>
+<span class="n">pack_data</span><span class="o">.</span><span class="n">py</span> <span class="n">densities</span> <span class="n">DENSITY_DIR</span> <span class="n">BASIS_LIST</span> <span class="n">OUTPUT</span>
+</pre></div>
+</div>
+<p>Basis sets come from the <code class="docutils literal notranslate"><span class="pre">basis_set_exchange</span></code> package, which must be the
+version in <code class="docutils literal notranslate"><span class="pre">BSE_VERSION</span></code>. Molecules come from <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> files (Angstrom) and
+atomic density matrices from <code class="docutils literal notranslate"><span class="pre">.dat</span></code> files, each named after its basis set.
+The output file is only rewritten if its contents change, so re-configuring
+does not trigger a rebuild.</p>
+</section>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.BSE_VERSION" title="data_management.pack_data.BSE_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BSE_VERSION</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.ROLES" title="data_management.pack_data.ROLES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ROLES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.ANG2AU" title="data_management.pack_data.ANG2AU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ANG2AU</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.VALUES_PER_LINE" title="data_management.pack_data.VALUES_PER_LINE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VALUES_PER_LINE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data._bse" title="data_management.pack_data._bse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_bse</span></code></a>()</p></td>
+<td><p>Imports basis_set_exchange and checks that it is the pinned version.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.element_z" title="data_management.pack_data.element_z"><code class="xref py py-obj docutils literal notranslate"><span class="pre">element_z</span></code></a>(symbol)</p></td>
+<td><p>Returns the atomic number of an element symbol (any case).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.read_basis_list" title="data_management.pack_data.read_basis_list"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_basis_list</span></code></a>(path)</p></td>
+<td><p>Reads the names of the basis sets to ship.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.normalize_basis" title="data_management.pack_data.normalize_basis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_basis</span></code></a>(bse_basis, name)</p></td>
+<td><p>Converts a basis set in the BSE JSON schema to ChemCache's shells.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.n_aos" title="data_management.pack_data.n_aos"><code class="xref py py-obj docutils literal notranslate"><span class="pre">n_aos</span></code></a>(shells)</p></td>
+<td><p>The number of AOs in a list of shells from normalize_basis.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.read_xyz" title="data_management.pack_data.read_xyz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_xyz</span></code></a>(path)</p></td>
+<td><p>Reads a molecule from an <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.read_dat" title="data_management.pack_data.read_dat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_dat</span></code></a>(path)</p></td>
+<td><p>Reads atomic density matrices from a <code class="docutils literal notranslate"><span class="pre">.dat</span></code> file.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.pack_bases" title="data_management.pack_data.pack_bases"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_bases</span></code></a>(names, get_basis)</p></td>
+<td><p>Makes the source defining the basis set arrays.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.pack_molecules" title="data_management.pack_data.pack_molecules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_molecules</span></code></a>(paths)</p></td>
+<td><p>Makes the source defining the molecule arrays.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.pack_densities" title="data_management.pack_data.pack_densities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pack_densities</span></code></a>(paths, get_basis)</p></td>
+<td><p>Makes the source defining the atomic density matrix arrays.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data.write_if_changed" title="data_management.pack_data.write_if_changed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_if_changed</span></code></a>(path, text)</p></td>
+<td><p>Writes &#64;p text to &#64;p path, unless &#64;p path already holds it.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data._to_float" title="data_management.pack_data._to_float"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_to_float</span></code></a>(text)</p></td>
+<td><p>Converts a number in a data file, possibly in Fortran's D notation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data._stem" title="data_management.pack_data._stem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_stem</span></code></a>(path)</p></td>
+<td><p>The name of a file without its directory and extension.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data._sorted_names" title="data_management.pack_data._sorted_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_sorted_names</span></code></a>(names)</p></td>
+<td><p>Sorts names byte-wise, as the C++ lookups expect.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data._struct" title="data_management.pack_data._struct"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_struct</span></code></a>(fields)</p></td>
+<td><p>Formats a tuple as a brace-enclosed C++ initializer.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data._names_array" title="data_management.pack_data._names_array"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_names_array</span></code></a>(variable, records)</p></td>
+<td><p>Formats the name records of one kind of data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data._array" title="data_management.pack_data._array"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_array</span></code></a>(type_name, variable, values, fmt)</p></td>
+<td><p>Formats an array, and its size, as C++ definitions.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data._source" title="data_management.pack_data._source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_source</span></code></a>(*arrays)</p></td>
+<td><p>Assembles a generated source file from formatted arrays.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#data_management.pack_data._glob" title="data_management.pack_data._glob"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_glob</span></code></a>(directory, extension)</p></td>
+<td><p>The files in &#64;p directory (recursively) with &#64;p extension, sorted.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#data_management.pack_data.main" title="data_management.pack_data.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv])</p></td>
+<td><p>Entry point. See the module docstring for the usage.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="data_management.pack_data.BSE_VERSION">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">BSE_VERSION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.12'</span></span><a class="headerlink" href="#data_management.pack_data.BSE_VERSION" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="data_management.pack_data.ROLES">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">ROLES</span></span><a class="headerlink" href="#data_management.pack_data.ROLES" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="data_management.pack_data.ANG2AU">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">ANG2AU</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.8897161646320724</span></span><a class="headerlink" href="#data_management.pack_data.ANG2AU" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="data_management.pack_data.VALUES_PER_LINE">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">VALUES_PER_LINE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#data_management.pack_data.VALUES_PER_LINE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._bse">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_bse</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._bse" title="Link to this definition"></a></dt>
+<dd><p>Imports basis_set_exchange and checks that it is the pinned version.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The basis_set_exchange module.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>SystemExit</strong> – If the package is missing or has the wrong version.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.element_z">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">element_z</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.element_z" title="Link to this definition"></a></dt>
+<dd><p>Returns the atomic number of an element symbol (any case).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>symbol</strong> (<em>str</em>) – The element symbol, e.g., <code class="docutils literal notranslate"><span class="pre">&quot;he&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;He&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The atomic number.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If &#64;p symbol is not an element symbol.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.read_basis_list">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">read_basis_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.read_basis_list" title="Link to this definition"></a></dt>
+<dd><p>Reads the names of the basis sets to ship.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em>) – File with one BSE basis set name per line. Blank lines and
+lines starting with <code class="docutils literal notranslate"><span class="pre">#</span></code> are ignored.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The names, in file order.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.normalize_basis">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">normalize_basis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bse_basis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.normalize_basis" title="Link to this definition"></a></dt>
+<dd><p>Converts a basis set in the BSE JSON schema to ChemCache’s shells.</p>
+<p>General contractions are split into one shell per contraction, and a
+shell with several angular momenta (e.g., SP) into one shell per angular
+momentum. Primitives whose coefficient is zero are dropped from a shell.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bse_basis</strong> (<em>dict</em>) – The basis set, as returned by <code class="docutils literal notranslate"><span class="pre">get_basis</span></code>.</p></li>
+<li><p><strong>name</strong> (<em>str</em>) – The basis set’s name, used in error messages.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The BSE role, and a dict from atomic number to a list of shells.
+Each shell is <code class="docutils literal notranslate"><span class="pre">(l,</span> <span class="pre">pure,</span> <span class="pre">exponents,</span> <span class="pre">coefficients)</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple(str, dict)</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the role is not shipped, or the basis set has an
+ECP or a function type ChemCache can not represent.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.n_aos">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">n_aos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shells</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.n_aos" title="Link to this definition"></a></dt>
+<dd><p>The number of AOs in a list of shells from normalize_basis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>shells</strong> (<em>list</em>) – The shells of one element.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The number of AOs.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.read_xyz">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">read_xyz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.read_xyz" title="Link to this definition"></a></dt>
+<dd><p>Reads a molecule from an <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em>) – The file. Coordinates are in Angstrom.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The atoms, as <code class="docutils literal notranslate"><span class="pre">(Z,</span> <span class="pre">x,</span> <span class="pre">y,</span> <span class="pre">z)</span></code> with coordinates in bohr.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.read_dat">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">read_dat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.read_dat" title="Link to this definition"></a></dt>
+<dd><p>Reads atomic density matrices from a <code class="docutils literal notranslate"><span class="pre">.dat</span></code> file.</p>
+<p>Each element starts with a line holding only its symbol, followed by the
+matrix’s values, row by row, until a blank line.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em>) – The file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A dict from atomic number to the matrix’s dimension and values.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If a matrix is not square.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.pack_bases">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">pack_bases</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">get_basis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.pack_bases" title="Link to this definition"></a></dt>
+<dd><p>Makes the source defining the basis set arrays.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>names</strong> (<em>list</em><em> of </em><em>str</em>) – The basis sets to ship.</p></li>
+<li><p><strong>get_basis</strong> (<em>function</em>) – Returns the BSE JSON of the basis set with a name.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The source.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.pack_molecules">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">pack_molecules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.pack_molecules" title="Link to this definition"></a></dt>
+<dd><p>Makes the source defining the molecule arrays.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>paths</strong> (<em>list</em><em> of </em><em>str</em>) – The <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> files. Each molecule is named after its file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The source.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.pack_densities">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">pack_densities</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">get_basis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.pack_densities" title="Link to this definition"></a></dt>
+<dd><p>Makes the source defining the atomic density matrix arrays.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>paths</strong> (<em>list</em><em> of </em><em>str</em>) – The <code class="docutils literal notranslate"><span class="pre">.dat</span></code> files. Each is named after its basis set.</p></li>
+<li><p><strong>get_basis</strong> (<em>function</em>) – Returns the BSE JSON of the basis set with a name.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The source.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If an element has no basis functions in the basis
+set, or its matrix’s dimension is not the element’s number of AOs.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.write_if_changed">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">write_if_changed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.write_if_changed" title="Link to this definition"></a></dt>
+<dd><p>Writes &#64;p text to &#64;p path, unless &#64;p path already holds it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em>) – The file to write.</p></li>
+<li><p><strong>text</strong> (<em>str</em>) – The contents.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._to_float">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_to_float</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._to_float" title="Link to this definition"></a></dt>
+<dd><p>Converts a number in a data file, possibly in Fortran’s D notation.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._stem">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_stem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._stem" title="Link to this definition"></a></dt>
+<dd><p>The name of a file without its directory and extension.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._sorted_names">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_sorted_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._sorted_names" title="Link to this definition"></a></dt>
+<dd><p>Sorts names byte-wise, as the C++ lookups expect.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._struct">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_struct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fields</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._struct" title="Link to this definition"></a></dt>
+<dd><p>Formats a tuple as a brace-enclosed C++ initializer.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._names_array">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_names_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">records</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._names_array" title="Link to this definition"></a></dt>
+<dd><p>Formats the name records of one kind of data.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._array">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">type_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fmt</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._array" title="Link to this definition"></a></dt>
+<dd><p>Formats an array, and its size, as C++ definitions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If &#64;p values is empty, since C++ has no empty arrays.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._source">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">arrays</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._source" title="Link to this definition"></a></dt>
+<dd><p>Assembles a generated source file from formatted arrays.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data._glob">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">_glob</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extension</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data._glob" title="Link to this definition"></a></dt>
+<dd><p>The files in &#64;p directory (recursively) with &#64;p extension, sorted.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="data_management.pack_data.main">
+<span class="sig-prename descclassname"><span class="pre">data_management.pack_data.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#data_management.pack_data.main" title="Link to this definition"></a></dt>
+<dd><p>Entry point. See the module docstring for the usage.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../helper_fxns/index.html" class="btn btn-neutral float-left" title="data_management.helper_fxns" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../../module_api/index.html" class="btn btn-neutral float-right" title="Module API" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2020, NWChemEx Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+<map id="chemcache::data::NameRange" name="chemcache::data::NameRange">
+<area shape="rect" id="Node000001" title="A range of NameRecord objects, usable in a range&#45;based for loop." alt="" coords="7,108,229,133"/>
+<area shape="rect" id="Node000002" href="$structchemcache_1_1data_1_1NameRecord.html" title="One basis set, molecule, or set of atomic density matrices." alt="" coords="5,5,231,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,45,121,108,115,108,115,45"/>
+</map>

@@ -1,0 +1,704 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Embedded Data Strategy &mdash; ChemCache 0.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=7026087e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="data_management" href="../autoapi/data_management/index.html" />
+    <link rel="prev" title="ChemCache Design" href="../design.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ChemCache
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../terminology.html">ChemCache Terminology</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../design.html">ChemCache Design</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Embedded Data Strategy</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#executive-summary">Executive Summary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#motivation">Motivation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#past-solutions">Past Solutions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#statement-of-need">Statement of Need</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#considerations">Considerations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#existing-options">Existing Options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#strategy">Strategy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">Overview</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#data-sources">Data Sources</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configure-time-packing">Configure-Time Packing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#data-layout">Data Layout</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#compiling-the-data">Compiling the Data</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c-access-layer">C++ Access Layer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#modules">Modules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#python">Python</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#what-goes-away">What Goes Away</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#further-considerations">Further Considerations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ecps">ECPs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#out-of-scope">Out of Scope</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../design.html#generation-of-source-files">Generation of Source Files</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">APIs:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/data_management/index.html">data_management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../module_api/index.html">Module API</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://nwchemex.github.io/ChemCache/chemcache_cxx_api/index.html">C++ API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ChemCache</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../design.html">ChemCache Design</a></li>
+      <li class="breadcrumb-item active">Embedded Data Strategy</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/design/embedded_data.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="embedded-data-strategy">
+<span id="ed-design"></span><h1>Embedded Data Strategy<a class="headerlink" href="#embedded-data-strategy" title="Link to this heading"></a></h1>
+<p>This page describes how ChemCache stores its reference data (basis sets,
+molecules, and atomic density matrices) inside the ChemCache library, and how
+that data becomes Chemist objects at runtime.</p>
+<section id="executive-summary">
+<h2>Executive Summary<a class="headerlink" href="#executive-summary" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>At configure time, a Python script writes the data as header-free C++ array
+literals: plain record structs and <code class="docutils literal notranslate"><span class="pre">double</span></code> arrays. These are written to
+the build directory and never committed.</p></li>
+<li><p>The generated files are compiled into the library like any other source.
+This works with every compiler, including MSVC.</p></li>
+<li><p>A small amount of hand-written C++ turns records into Chemist objects on
+request.</p></li>
+</ul>
+</section>
+<section id="motivation">
+<h2>Motivation<a class="headerlink" href="#motivation" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../terminology.html#term-embedded-data"><span class="std std-ref">embedded data</span></a> is reference data that is part of the ChemCache
+shared library itself, rather than being read from files at runtime. When
+NWChemEx was originally designed, the architects were afraid that needing
+to parse files at runtime would be too slow. This fear was grounded on past
+experience with developing NWChem. The decision was made to avoid file parsing
+at all costs, even if it meant embedding reference data in the library.</p>
+<p>While the original performance concerns seem to be unfounded on modern
+supercomputers, embedding at least some of the reference data is still
+desirable as it simplifies the build, deployment, provisioning, and use of
+ChemCache.</p>
+<p>Ultimately, the data itself is small. At the time of writing, there were 92
+basis set files in <code class="docutils literal notranslate"><span class="pre">reference_data/basis_sets</span></code> (containing 322,533 numbers)
+totally 2.6 MB of data when expressed as <code class="docutils literal notranslate"><span class="pre">double</span></code> objects. A header-free
+<code class="docutils literal notranslate"><span class="pre">.cpp</span></code> file that defines all of them as one <code class="docutils literal notranslate"><span class="pre">extern</span> <span class="pre">&quot;C&quot;</span></code> array compiles in
+less than 1 second.</p>
+</section>
+<section id="past-solutions">
+<h2>Past Solutions<a class="headerlink" href="#past-solutions" title="Link to this heading"></a></h2>
+<p>ChemCache shipped with Python scripts that scraped the MolSSI Basis Set Exchange
+(BSE) and stored the basis sets in the <code class="docutils literal notranslate"><span class="pre">reference_data</span></code> directory. Molecular
+geometries, atomic density matrices, and other reference data was stored
+similarly. Different scripts, then parsed the data and generated C++ source
+code. The C++ code hard-coded the reference data in a manner that initialized
+Chemist objects at runtime. This approach made compilation slow so by default,
+ChemCache only shipped with a subset of the reference data. Users had to either
+run the Python scripts themselves or use a special branch of the repository to
+get the full set of reference data. This approach was error-prone and difficult
+to maintain.</p>
+<p>An important design goal of ChemCache is how it integrates with the rest of the
+NWChemEx ecosystem. Previously, we had opted for each basis set to be its own
+module. This is a lot of modules to maintain and register. Past versions of
+PluginPlay made it easier to swap modules in and out than to work with module-
+specific inputs. The addition of the call-graph feature negates this point and
+a single generic module is now just as easy for user to work with.</p>
+</section>
+<section id="statement-of-need">
+<h2>Statement of Need<a class="headerlink" href="#statement-of-need" title="Link to this heading"></a></h2>
+<p>Embedded data is needed to simplify the build, deployment, provisioning, and use
+of ChemCache. Additionally, embedded data avoids runtime file parsing, which may
+be an issue on some platforms.</p>
+</section>
+<section id="considerations">
+<h2>Considerations<a class="headerlink" href="#considerations" title="Link to this heading"></a></h2>
+<dl class="simple" id="ed-build-time">
+<dt>Build time</dt><dd><p>Adding reference data must not noticeably increase build time.</p>
+</dd>
+</dl>
+<dl class="simple" id="ed-ship-everything">
+<dt>Ship everything</dt><dd><p>All reference data should be included by default. Multiple configurations
+(e.g., the previous <code class="docutils literal notranslate"><span class="pre">generated_data</span></code> branch) are confusing and error-prone.</p>
+</dd>
+</dl>
+<dl class="simple" id="ed-portable">
+<dt>Portable</dt><dd><p>Conceptually, ChemCache should be able to build on a wide variety of
+platforms (Linux, macOS, and Windows; x86_64 and arm64; GCC, Clang, and
+MSVC). This rules out platform-specific pre-compiled objects and assembler-
+or linker-specific embedding tricks.</p>
+</dd>
+</dl>
+<dl class="simple" id="ed-reproducible">
+<dt>Reproducible data</dt><dd><p>The numbers in a build must be traceable to a specific, versioned source.</p>
+</dd>
+</dl>
+<dl class="simple" id="ed-object-oriented-api">
+<dt>Object-oriented API</dt><dd><p>In the NWChemEx ecosystem, the data is used to populate Chemist objects.
+There should be a mechanism for users of ChemCache to get Chemist objects
+back from ChemCache without having to assemble the objects themselves.</p>
+</dd>
+</dl>
+<dl class="simple" id="ed-role">
+<dt>Basis set role</dt><dd><p>At present, orbital basis sets and fitting basis sets satisfy the same
+property types. It should be hard to use an RI fitting basis where an
+orbital basis is expected, and the reverse.</p>
+</dd>
+</dl>
+<dl class="simple" id="ed-compatible">
+<dt>Backward-compatible module keys</dt><dd><p>Much of our ecosystem is built on the assumption that there was one module
+per basis set. We will deprecate that assumption, but will not break it yet.
+We need to register an STO-3G module in addition to the generic module.
+Since ChemCache only shipped with STO-3G, upstream repos should never have
+assumed that any other basis set was available.</p>
+</dd>
+</dl>
+</section>
+<section id="existing-options">
+<h2>Existing Options<a class="headerlink" href="#existing-options" title="Link to this heading"></a></h2>
+<p>Ways to get data into a library without generating C++ that builds objects:</p>
+<dl class="simple">
+<dt>Array literals in header-free C++</dt><dd><p>The generator writes <code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">double</span> <span class="pre">data[]</span> <span class="pre">=</span> <span class="pre">{...};</span></code> with no includes.
+This works with every compiler and compiles quickly, but the arrays are
+still generated C++ source. The bigger problem is that this is a fairly
+significant amount of text that developers have to wade through. That
+problem goes away if the files are generated at configure time into the
+build directory and never committed.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">#embed</span></code></dt><dd><p>C23 and C++26. Clang 19+ accepts it in C++ as an extension, and GCC 15
+supports it. Relying on (at present) bleeding-edge compilers will make our
+stack significantly harder to use.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ld</span> <span class="pre">-r</span> <span class="pre">-b</span> <span class="pre">binary</span></code></dt><dd><p>Turns any file into an object file. Only GNU ld on ELF supports this, so
+it does not work on macOS.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">.incbin</span></code></dt><dd><p>An assembler directive that copies a file’s bytes into a section. GNU as
+and Clang’s integrated assembler support it on both ELF and Mach-O. MSVC’s
+assembler does not, which violates <a class="reference internal" href="#ed-portable"><span class="std std-ref">Portable</span></a>.</p>
+</dd>
+<dt>Pre-compiled objects per platform</dt><dd><p>Ship <code class="docutils literal notranslate"><span class="pre">.o</span></code> files for each OS and architecture. Data-only objects have no
+C++ ABI issues, but this needs 4–6 artifacts plus download machinery to
+save a compile step that header-free array literals already make cheap.</p>
+</dd>
+<dt>Memory-map a file at runtime</dt><dd><p>No parsing, but the data is not part of the library, so the file must be
+provisioned and located at runtime.</p>
+</dd>
+</dl>
+</section>
+<section id="strategy">
+<h2>Strategy<a class="headerlink" href="#strategy" title="Link to this heading"></a></h2>
+<p>The current design uses header-free array literals, generated at configure time,
+for embedding, and the <code class="docutils literal notranslate"><span class="pre">basis_set_exchange</span></code> package as the basis set source.
+Data for molecules and atomic density matrices is still committed to the
+repository.</p>
+<section id="overview">
+<h3>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>basis_set_exchange (pinned)   reference_data/molecules/*.xyz
++ basis_sets.txt              reference_data/atomic_densities/*.dat
+         \                      /
+          v                    v
+       pack_data.py  (configure time, Python)
+          |
+          v
+bases_data.cpp  molecules_data.cpp  densities_data.cpp  (build directory)
+          |
+          v
+compiled into libchemcache (includes only records.hpp)
+          |
+          v
+lookup functions (binary search over sorted name and Z arrays)
+          |
+          v
+converters --&gt; chemist::AtomicBasisSet / Molecule / density tensor
+          |
+          v
+generic modules (one class per basis role, &quot;basis name&quot; input)
+</pre></div>
+</div>
+</section>
+<section id="data-sources">
+<h3>Data Sources<a class="headerlink" href="#data-sources" title="Link to this heading"></a></h3>
+<dl class="simple">
+<dt>Basis sets</dt><dd><p>Previously we scraped the MolSSI Basis Set Exchange (BSE) for basis set data,
+but this is unnecessary. The BSE ships its whole library as the
+<code class="docutils literal notranslate"><span class="pre">basis_set_exchange</span></code> Python package. The package has an offline API
+(<code class="docutils literal notranslate"><span class="pre">get_basis(name)</span></code>) that returns the BSE JSON schema. That JSON records
+each basis set’s <code class="docutils literal notranslate"><span class="pre">role</span></code> (<code class="docutils literal notranslate"><span class="pre">orbital</span></code>, <code class="docutils literal notranslate"><span class="pre">rifit</span></code>, <code class="docutils literal notranslate"><span class="pre">jkfit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">optri</span></code>, …), whether each shell is pure or Cartesian, and any ECPs.
+Pinning to an exact version (<code class="docutils literal notranslate"><span class="pre">basis_set_exchange==0.12</span></code> at the time of
+writing) satisfies the <a class="reference internal" href="#ed-reproducible"><span class="std std-ref">Reproducible data</span></a> requirement. A committed text
+file, <code class="docutils literal notranslate"><span class="pre">reference_data/basis_sets.txt</span></code>, lists the basis sets to ship, one
+BSE name per line. Its initial contents are the 92 sets ChemCache used to
+download from the BSE, plus <code class="docutils literal notranslate"><span class="pre">sto-3g</span></code> and <code class="docutils literal notranslate"><span class="pre">mini</span></code>, minus the 16 <code class="docutils literal notranslate"><span class="pre">*-pp</span></code>
+sets (see <a class="reference internal" href="#ecps">ECPs</a>). That leaves 78 sets. In BSE 0.12, all 94 names exist,
+and their roles are 50 non-ECP orbital, 18 <code class="docutils literal notranslate"><span class="pre">rifit</span></code>, 3 <code class="docutils literal notranslate"><span class="pre">jkfit</span></code>, and 7
+<code class="docutils literal notranslate"><span class="pre">optri</span></code>.</p>
+</dd>
+<dt>Molecules</dt><dd><p>The committed <code class="docutils literal notranslate"><span class="pre">reference_data/molecules/*.xyz</span></code> files, unchanged.</p>
+</dd>
+<dt>Atomic densities</dt><dd><p>The committed <code class="docutils literal notranslate"><span class="pre">reference_data/atomic_densities/*.dat</span></code> files. Each file is
+named after the basis set its matrices are expressed in. Only H through Ca
+(Z &lt;= 20) are provided.</p>
+</dd>
+</dl>
+<p>The <code class="docutils literal notranslate"><span class="pre">basis_set_exchange</span></code> package is a hard build requirement. It goes in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>’s <code class="docutils literal notranslate"><span class="pre">[build-system].requires</span></code> and in <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code>.</p>
+</section>
+<section id="configure-time-packing">
+<h3>Configure-Time Packing<a class="headerlink" href="#configure-time-packing" title="Link to this heading"></a></h3>
+<p>A single script, <code class="docutils literal notranslate"><span class="pre">utils/data_management/pack_data.py</span></code>, is responsible for
+producing the <code class="docutils literal notranslate"><span class="pre">.cpp</span></code> files. It has one sub-command per data kind and writes
+<code class="docutils literal notranslate"><span class="pre">&lt;build&gt;/chemcache_data/{bases,molecules,densities}_data.cpp</span></code>. The packing
+script is responsible for generating files in a way that makes them as easy to
+parse/compile as possible. CMake runs it with <code class="docutils literal notranslate"><span class="pre">execute_process</span></code> at configure
+time. The input files and the script
+itself are added to <code class="docutils literal notranslate"><span class="pre">CMAKE_CONFIGURE_DEPENDS</span></code>, so editing them triggers a
+re-configure. The generated files are never committed, and a file is only
+rewritten if its contents change, so re-configuring does not trigger a
+rebuild. The packer refuses to run with any <code class="docutils literal notranslate"><span class="pre">basis_set_exchange</span></code> other than
+the version in its <code class="docutils literal notranslate"><span class="pre">BSE_VERSION</span></code> constant, which must match the pin in
+<code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p>
+<p>The packer does all parsing, validation, and normalization, so the C++ side
+only ever sees finished records:</p>
+<dl class="simple">
+<dt>Basis sets</dt><dd><p>For each name in <code class="docutils literal notranslate"><span class="pre">basis_sets.txt</span></code>, call <code class="docutils literal notranslate"><span class="pre">bse.get_basis(name)</span></code>.
+Then:</p>
+<ul class="simple">
+<li><p>Reject the set if its role is not one of <code class="docutils literal notranslate"><span class="pre">orbital</span></code>, <code class="docutils literal notranslate"><span class="pre">rifit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">jkfit</span></code>, or <code class="docutils literal notranslate"><span class="pre">optri</span></code>, or if it has ECPs.</p></li>
+<li><p>Split general contractions into segmented shells and drop primitives
+whose coefficient is zero.</p></li>
+<li><p>An SP shell (<code class="docutils literal notranslate"><span class="pre">angular_momentum:</span> <span class="pre">[0,</span> <span class="pre">1]</span></code>) becomes one shell per angular
+momentum.</p></li>
+<li><p>A shell whose BSE <code class="docutils literal notranslate"><span class="pre">function_type</span></code> is <code class="docutils literal notranslate"><span class="pre">gto_cartesian</span></code> is Cartesian;
+every other shell is pure.</p></li>
+<li><p>Numbers are converted with Python’s correctly rounded <code class="docutils literal notranslate"><span class="pre">float()</span></code> on
+BSE’s strings and written as <code class="docutils literal notranslate"><span class="pre">repr(float)</span></code>. That is the shortest
+decimal that parses back to exactly the same <code class="docutils literal notranslate"><span class="pre">double</span></code>, so the C++
+compiler reproduces Python’s value bit for bit.</p></li>
+</ul>
+</dd>
+<dt>Molecules</dt><dd><p>Parse each <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> and convert Ångström to bohr with the factor
+(1.8897161646320724). Store Z and the coordinates.</p>
+</dd>
+<dt>Atomic densities</dt><dd><p>Parse each <code class="docutils literal notranslate"><span class="pre">.dat</span></code>. For every element, check that the matrix is square
+and that its dimension equals the number of AOs that element has in the
+basis set of the same name. Mismatches, and elements the basis set does not
+cover, are errors. Element symbols in <code class="docutils literal notranslate"><span class="pre">.xyz</span></code> and <code class="docutils literal notranslate"><span class="pre">.dat</span></code> files are
+looked up with the <code class="docutils literal notranslate"><span class="pre">basis_set_exchange</span></code> package’s element table.</p>
+</dd>
+</dl>
+</section>
+<section id="data-layout">
+<h3>Data Layout<a class="headerlink" href="#data-layout" title="Link to this heading"></a></h3>
+<p>The data is stored as flat arrays of small record structs, which refer to each
+other by index, plus <code class="docutils literal notranslate"><span class="pre">double</span></code> arrays for the numbers. The structs live in a
+hand-written header, <code class="docutils literal notranslate"><span class="pre">cxx/src/chemcache/data/records.hpp</span></code>, whose only
+include is <code class="docutils literal notranslate"><span class="pre">&lt;cstddef&gt;</span></code>/<code class="docutils literal notranslate"><span class="pre">&lt;cstdint&gt;</span></code>. That header is the only thing the
+generated files include, which keeps them fast to compile.</p>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">namespace</span><span class="w"> </span><span class="nn">chemcache</span><span class="o">::</span><span class="nn">data</span><span class="w"> </span><span class="p">{</span>
+
+<span class="c1">// One entry per basis set, molecule, or density set. Each name array is</span>
+<span class="c1">// sorted by name (byte-wise), so looking up a name is a binary search.</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">NameRecord</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w">   </span><span class="n">name</span><span class="p">;</span><span class="w">   </span><span class="c1">// NUL-terminated string literal</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">first</span><span class="p">;</span><span class="w">  </span><span class="c1">// index of the first child record</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w">  </span><span class="c1">// number of child records</span>
+<span class="p">};</span>
+
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Every generated file defines its arrays at namespace scope with <code class="docutils literal notranslate"><span class="pre">extern</span>
+<span class="pre">const</span></code>, plus a matching <code class="docutils literal notranslate"><span class="pre">extern</span> <span class="pre">const</span> <span class="pre">std::size_t</span></code> count for each array.
+<code class="docutils literal notranslate"><span class="pre">extern</span></code> is required because a namespace-scope <code class="docutils literal notranslate"><span class="pre">const</span></code> otherwise has
+internal linkage. <code class="docutils literal notranslate"><span class="pre">records.hpp</span></code> declares the same arrays, so the
+hand-written code can use them.</p>
+<section id="bases-bases-data-cpp">
+<h4>Bases (<code class="docutils literal notranslate"><span class="pre">bases_data.cpp</span></code>)<a class="headerlink" href="#bases-bases-data-cpp" title="Link to this heading"></a></h4>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">enum</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">Role</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">orbital</span><span class="p">,</span><span class="w"> </span><span class="n">rifit</span><span class="p">,</span><span class="w"> </span><span class="n">jkfit</span><span class="p">,</span><span class="w"> </span><span class="n">optri</span><span class="w"> </span><span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">AtomRecord</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">Z</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">n_shells</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">first_shell</span><span class="p">;</span><span class="w">  </span><span class="c1">// index into basis_shells</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">ShellRecord</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w">  </span><span class="n">l</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint8_t</span><span class="w">  </span><span class="n">pure</span><span class="p">;</span><span class="w">         </span><span class="c1">// 1 = pure, 0 = Cartesian</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">n_prims</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">prim_off</span><span class="p">;</span><span class="w">     </span><span class="c1">// index into basis_prims</span>
+<span class="p">};</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">NameRecord</span><span class="w">  </span><span class="n">basis_names</span><span class="p">[];</span><span class="w">   </span><span class="c1">// children: basis_atoms</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Role</span><span class="w">        </span><span class="n">basis_roles</span><span class="p">[];</span><span class="w">   </span><span class="c1">// parallel to basis_names</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">AtomRecord</span><span class="w">  </span><span class="n">basis_atoms</span><span class="p">[];</span><span class="w">   </span><span class="c1">// sorted by Z within a set</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ShellRecord</span><span class="w"> </span><span class="n">basis_shells</span><span class="p">[];</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w">      </span><span class="n">basis_prims</span><span class="p">[];</span>
+</pre></div>
+</div>
+<p>A shell’s exponents are <code class="docutils literal notranslate"><span class="pre">basis_prims[prim_off,</span> <span class="pre">prim_off</span> <span class="pre">+</span> <span class="pre">n_prims)</span></code>,
+followed immediately by its coefficients
+<code class="docutils literal notranslate"><span class="pre">basis_prims[prim_off</span> <span class="pre">+</span> <span class="pre">n_prims,</span> <span class="pre">prim_off</span> <span class="pre">+</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">n_prims)</span></code>. A basis set’s
+atoms are sorted by Z, so finding an element is also a binary search.</p>
+</section>
+<section id="molecules-molecules-data-cpp">
+<h4>Molecules (<code class="docutils literal notranslate"><span class="pre">molecules_data.cpp</span></code>)<a class="headerlink" href="#molecules-molecules-data-cpp" title="Link to this heading"></a></h4>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">MoleculeAtomRecord</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">double</span><span class="w">        </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">;</span><span class="w">  </span><span class="c1">// bohr</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">Z</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">NameRecord</span><span class="w">         </span><span class="n">molecule_names</span><span class="p">[];</span><span class="w">  </span><span class="c1">// children: atoms</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">MoleculeAtomRecord</span><span class="w"> </span><span class="n">molecule_atoms</span><span class="p">[];</span><span class="w">  </span><span class="c1">// in file order</span>
+</pre></div>
+</div>
+</section>
+<section id="densities-densities-data-cpp">
+<h4>Densities (<code class="docutils literal notranslate"><span class="pre">densities_data.cpp</span></code>)<a class="headerlink" href="#densities-densities-data-cpp" title="Link to this heading"></a></h4>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">DensityAtomRecord</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">Z</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">n_ao</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">data_off</span><span class="p">;</span><span class="w">  </span><span class="c1">// index into density_values</span>
+<span class="p">};</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">NameRecord</span><span class="w">        </span><span class="n">density_names</span><span class="p">[];</span><span class="w">  </span><span class="c1">// basis set names</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">DensityAtomRecord</span><span class="w"> </span><span class="n">density_atoms</span><span class="p">[];</span><span class="w">  </span><span class="c1">// sorted by Z</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w">            </span><span class="n">density_values</span><span class="p">[];</span>
+</pre></div>
+</div>
+<p>An element’s matrix is <code class="docutils literal notranslate"><span class="pre">n_ao</span> <span class="pre">*</span> <span class="pre">n_ao</span></code> doubles in row-major order, starting at
+<code class="docutils literal notranslate"><span class="pre">data_off</span></code>.</p>
+</section>
+</section>
+<section id="compiling-the-data">
+<h3>Compiling the Data<a class="headerlink" href="#compiling-the-data" title="Link to this heading"></a></h3>
+<p>CMake adds the three generated files to the <code class="docutils literal notranslate"><span class="pre">chemcache</span></code> target with
+<code class="docutils literal notranslate"><span class="pre">target_sources</span></code>. They are ordinary C++ files that include nothing but
+<code class="docutils literal notranslate"><span class="pre">records.hpp</span></code>, so no assembler, linker flags, or platform-specific code is
+needed, and every compiler, MSVC included, handles them the same way. The
+data ends up in the library’s read-only data section, inside
+<code class="docutils literal notranslate"><span class="pre">libchemcache</span></code>, so Python wheels need no extra files.</p>
+<p>Because the data is ordinary typed C++, there is no binary format to
+validate: no magic number, byte order, alignment, or <code class="docutils literal notranslate"><span class="pre">reinterpret_cast</span></code>.
+The compiler checks the record types when it compiles the generated files.</p>
+</section>
+<section id="c-access-layer">
+<h3>C++ Access Layer<a class="headerlink" href="#c-access-layer" title="Link to this heading"></a></h3>
+<p>New, hand-written code in <code class="docutils literal notranslate"><span class="pre">cxx/src/chemcache/data/</span></code>:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">records.hpp</span></code></dt><dd><p>The record structs and the <code class="docutils literal notranslate"><span class="pre">extern</span></code> declarations of every generated
+array and count. No heavy includes.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">lookup.hpp</span></code> / <code class="docutils literal notranslate"><span class="pre">lookup.cpp</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">find_basis(std::string_view)</span></code>, <code class="docutils literal notranslate"><span class="pre">find_molecule(std::string_view)</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">find_density(std::string_view)</span></code> use <code class="docutils literal notranslate"><span class="pre">std::lower_bound</span></code> over the
+sorted name arrays and return <code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">NameRecord*</span></code> (<code class="docutils literal notranslate"><span class="pre">nullptr</span></code> if the
+name is absent). <code class="docutils literal notranslate"><span class="pre">find_basis_atom(const</span> <span class="pre">NameRecord&amp;,</span> <span class="pre">Z)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">find_density_atom(const</span> <span class="pre">NameRecord&amp;,</span> <span class="pre">Z)</span></code> do the same over a set’s
+Z-sorted children. <code class="docutils literal notranslate"><span class="pre">basis_role(const</span> <span class="pre">NameRecord&amp;)</span></code> returns
+<code class="docutils literal notranslate"><span class="pre">basis_roles[&amp;record</span> <span class="pre">-</span> <span class="pre">basis_names]</span></code>, and <code class="docutils literal notranslate"><span class="pre">role_name(Role)</span></code> the name
+used in module keys (<code class="docutils literal notranslate"><span class="pre">&quot;Orbital&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;RI</span> <span class="pre">Fitting&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;JK</span> <span class="pre">Fitting&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;OptRI&quot;</span></code>). <code class="docutils literal notranslate"><span class="pre">basis_sets()</span></code>, <code class="docutils literal notranslate"><span class="pre">molecules()</span></code>, and <code class="docutils literal notranslate"><span class="pre">density_sets()</span></code>
+return a range over each name array.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">converters.hpp</span></code> / <code class="docutils literal notranslate"><span class="pre">converters.cpp</span></code></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">make_atomic_basis_set(const</span> <span class="pre">NameRecord&amp;,</span> <span class="pre">Z)</span> <span class="pre">-&gt;</span>
+<span class="pre">simde::type::atomic_basis_set</span></code>. It builds each shell with Chemist’s
+iterator constructor (<code class="docutils literal notranslate"><span class="pre">shell_t(pure,</span> <span class="pre">l,</span> <span class="pre">c,</span> <span class="pre">c</span> <span class="pre">+</span> <span class="pre">n,</span> <span class="pre">e,</span> <span class="pre">e</span> <span class="pre">+</span> <span class="pre">n,</span> <span class="pre">r0)</span></code>),
+passing pointers into <code class="docutils literal notranslate"><span class="pre">basis_prims</span></code> as iterators, and throws
+<code class="docutils literal notranslate"><span class="pre">std::out_of_range</span></code> if the basis set does not cover the element.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make_molecule(const</span> <span class="pre">NameRecord&amp;)</span> <span class="pre">-&gt;</span> <span class="pre">molecule_data</span></code>, a <code class="docutils literal notranslate"><span class="pre">std::pair</span></code> of
+the atoms’ atomic numbers and their coordinates (<code class="docutils literal notranslate"><span class="pre">std::array&lt;double,</span>
+<span class="pre">3&gt;</span></code>, in bohr). The <code class="docutils literal notranslate"><span class="pre">&quot;NWX</span> <span class="pre">Molecules&quot;</span></code> module makes each atom with its
+<code class="docutils literal notranslate"><span class="pre">&quot;Atoms&quot;</span></code> submodule and sets its coordinates.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make_atomic_density(const</span> <span class="pre">NameRecord&amp;,</span> <span class="pre">Z)</span> <span class="pre">-&gt;</span> <span class="pre">simde::type::tensor</span></code>. It
+copies the n_ao x n_ao block into a <code class="docutils literal notranslate"><span class="pre">tensorwrapper::buffer::Contiguous</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Only the requested basis set and element is ever turned into Chemist objects,
+so nothing is converted at startup.</p>
+</section>
+<section id="modules">
+<h3>Modules<a class="headerlink" href="#modules" title="Link to this heading"></a></h3>
+<section id="basis-set-modules">
+<h4>Basis set modules<a class="headerlink" href="#basis-set-modules" title="Link to this heading"></a></h4>
+<p>Each of the four roles gets its own module types, generated from two class
+templates:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">AtomicBasisModule&lt;Role</span> <span class="pre">R&gt;</span></code></dt><dd><ul class="simple">
+<li><p>Satisfies <code class="docutils literal notranslate"><span class="pre">simde::AtomicBasisSetFromZ</span></code>.</p></li>
+<li><p>Adds a module-specific input <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> (<code class="docutils literal notranslate"><span class="pre">std::string</span></code>).</p></li>
+<li><p>Run: look up the name. Throw if it is absent, or if its role is not
+<code class="docutils literal notranslate"><span class="pre">R</span></code>. The role-mismatch message names the module that serves that role,
+e.g., <code class="docutils literal notranslate"><span class="pre">The</span> <span class="pre">basis</span> <span class="pre">set</span> <span class="pre">&quot;cc-pvdz&quot;</span> <span class="pre">has</span> <span class="pre">the</span> <span class="pre">role</span> <span class="pre">Orbital,</span> <span class="pre">not</span> <span class="pre">RI</span> <span class="pre">Fitting.</span>
+<span class="pre">Use</span> <span class="pre">the</span> <span class="pre">&quot;Orbital</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span> <span class="pre">module.</span></code> Then call
+<code class="docutils literal notranslate"><span class="pre">make_atomic_basis_set</span></code>, which throws <code class="docutils literal notranslate"><span class="pre">std::out_of_range</span></code> if the
+element is missing.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">MolecularBasisModule&lt;Role</span> <span class="pre">R&gt;</span></code></dt><dd><ul class="simple">
+<li><p>Satisfies <code class="docutils literal notranslate"><span class="pre">simde::MolecularBasisSet</span></code>.</p></li>
+<li><p>Has an <code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Basis&quot;</span></code> submodule (<code class="docutils literal notranslate"><span class="pre">AtomicBasisSetFromZ</span></code>), as today’s
+<code class="docutils literal notranslate"><span class="pre">molecular_basis</span></code> does, so another atomic-basis provider can still be
+swapped in.</p></li>
+<li><p>Run: Loop over the atoms in the molecule. For each atom, call the
+<code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Basis&quot;</span></code> submodule on the atom’s Z. Rely on the submodule to
+throw if the element is missing or if the basis set is the wrong role.
+Assemble the atomic bases into a <code class="docutils literal notranslate"><span class="pre">simde::type::molecular_basis_set</span></code> and
+return it.</p></li>
+</ul>
+</dd>
+</dl>
+<p>The role check is the only difference between roles. Every role uses the
+existing SimDE property types, and SimDE does not change.</p>
+</section>
+<section id="atomic-density-modules">
+<h4>Atomic density modules<a class="headerlink" href="#atomic-density-modules" title="Link to this heading"></a></h4>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">AtomicDensityModule</span></code></dt><dd><ul class="simple">
+<li><p>Satisfies <code class="docutils literal notranslate"><span class="pre">simde::AtomicDensityMatrixFromZ</span></code>.</p></li>
+<li><p>Adds a <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> input.</p></li>
+<li><p>Keeps today’s <code class="docutils literal notranslate"><span class="pre">&quot;UQ</span> <span class="pre">Initializer&quot;</span></code> submodule and <code class="docutils literal notranslate"><span class="pre">make_uncertain</span></code>
+step.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">SADDensityDriver</span></code></dt><dd><ul class="simple">
+<li><p>Today’s <code class="docutils literal notranslate"><span class="pre">sad_density</span></code>, as a driver module, with a <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> input.</p></li>
+<li><p>Takes the nuclei from the electron-nuclear attraction term of the
+Hamiltonian (found with an operator visitor), and throws if there is no
+such term.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> is wired to the <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> inputs of the
+<code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Density&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Basis&quot;</span></code> submodules. A driver’s
+<code class="docutils literal notranslate"><span class="pre">set_target</span></code> names its targets by module key, so the driver forwards to
+the generic <code class="docutils literal notranslate"><span class="pre">&quot;Orbital</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Density</span> <span class="pre">Matrix&quot;</span></code>
+modules, and both SAD modules bind those as their submodules.</p></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section id="molecules-module">
+<h4>Molecules module<a class="headerlink" href="#molecules-module" title="Link to this heading"></a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;NWX</span> <span class="pre">Molecules&quot;</span></code> keeps its interface. <code class="docutils literal notranslate"><span class="pre">MoleculeFromString</span></code> already takes
+the name as its input, so there is no module-specific input. Only the data
+source changes: the <code class="docutils literal notranslate"><span class="pre">if(name</span> <span class="pre">==</span> <span class="pre">...)</span></code> chain in <code class="docutils literal notranslate"><span class="pre">molecules.cpp</span></code> is
+replaced by <code class="docutils literal notranslate"><span class="pre">find_molecule</span></code>.</p>
+</section>
+<section id="registration">
+<h4>Registration<a class="headerlink" href="#registration" title="Link to this heading"></a></h4>
+<p>Every class is registered once generically, where the caller sets
+<code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code>. Following <a class="reference internal" href="#ed-compatible"><span class="std std-ref">Backward-compatible module keys</span></a>, the sto-3g modules are also
+registered under their old keys, with <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> pre-bound to
+<code class="docutils literal notranslate"><span class="pre">&quot;sto-3g&quot;</span></code> through <code class="docutils literal notranslate"><span class="pre">ModuleMap::change_input</span></code>. No other basis set has
+per-name keys. Registration is hand-written; nothing is generated.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Class</p></th>
+<th class="head"><p>Generic key</p></th>
+<th class="head"><p>sto-3g key (<code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> bound)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MolecularBasisModule&lt;orbital&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;Orbital</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;sto-3g&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AtomicBasisModule&lt;orbital&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;Orbital</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;sto-3g</span> <span class="pre">atomic</span> <span class="pre">basis&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MolecularBasisModule&lt;rifit&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;RI</span> <span class="pre">Fitting</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AtomicBasisModule&lt;rifit&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;RI</span> <span class="pre">Fitting</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MolecularBasisModule&lt;jkfit&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;JK</span> <span class="pre">Fitting</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AtomicBasisModule&lt;jkfit&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;JK</span> <span class="pre">Fitting</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MolecularBasisModule&lt;optri&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;OptRI</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AtomicBasisModule&lt;optri&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;OptRI</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AtomicDensityModule</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Density</span> <span class="pre">Matrix&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;sto-3g</span> <span class="pre">atomic</span> <span class="pre">density</span> <span class="pre">matrix&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SADDensityDriver</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;SAD</span> <span class="pre">Density&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;sto-3g</span> <span class="pre">SAD</span> <span class="pre">density&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Default submodules:</p>
+<ul class="simple">
+<li><p>Each generic molecular module uses the generic atomic module of its role,
+and <code class="docutils literal notranslate"><span class="pre">&quot;sto-3g&quot;</span></code> uses <code class="docutils literal notranslate"><span class="pre">&quot;sto-3g</span> <span class="pre">atomic</span> <span class="pre">basis&quot;</span></code>.</p></li>
+<li><p>Both SAD modules use <code class="docutils literal notranslate"><span class="pre">&quot;Orbital</span> <span class="pre">Atomic</span> <span class="pre">Basis&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;Atomic</span> <span class="pre">Density</span>
+<span class="pre">Matrix&quot;</span></code>, which the driver’s <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> is forwarded to.</p></li>
+<li><p>Both atomic density modules get their <code class="docutils literal notranslate"><span class="pre">&quot;UQ</span> <span class="pre">Initializer&quot;</span></code> from the
+<code class="docutils literal notranslate"><span class="pre">integrals</span></code> plugin, if it is loaded.</p></li>
+</ul>
+<p>A user selects a basis set by setting <code class="docutils literal notranslate"><span class="pre">&quot;basis</span> <span class="pre">name&quot;</span></code> on the atomic module,
+e.g., in Python:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mm</span><span class="o">.</span><span class="n">change_input</span><span class="p">(</span><span class="s2">&quot;RI Fitting Atomic Basis&quot;</span><span class="p">,</span> <span class="s2">&quot;basis name&quot;</span><span class="p">,</span> <span class="s2">&quot;cc-pvdz-rifit&quot;</span><span class="p">)</span>
+<span class="n">aux</span> <span class="o">=</span> <span class="n">mm</span><span class="o">.</span><span class="n">run_as</span><span class="p">(</span><span class="n">simde</span><span class="o">.</span><span class="n">MolecularBasisSet</span><span class="p">(),</span> <span class="s2">&quot;RI Fitting Basis&quot;</span><span class="p">,</span> <span class="n">molecule</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="python">
+<h3>Python<a class="headerlink" href="#python" title="Link to this heading"></a></h3>
+<p>All modules are reached through the <code class="docutils literal notranslate"><span class="pre">ModuleManager</span></code>, so the Python
+bindings do not change.</p>
+</section>
+<section id="what-goes-away">
+<h3>What Goes Away<a class="headerlink" href="#what-goes-away" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The generated sources: <code class="docutils literal notranslate"><span class="pre">cxx/src/chemcache/bases/sto_dash_3g/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cxx/src/chemcache/density/sto_dash_3g/</span></code>, the generated body of
+<code class="docutils literal notranslate"><span class="pre">molecules/molecules.cpp</span></code>, and the generated <code class="docutils literal notranslate"><span class="pre">bases.hpp</span></code> and
+<code class="docutils literal notranslate"><span class="pre">density.hpp</span></code>. The module registration headers become hand-written.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generate_basis.py</span></code>, <code class="docutils literal notranslate"><span class="pre">generate_densities.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">generate_molecules.py</span></code>, and <code class="docutils literal notranslate"><span class="pre">scrape_bse.py</span></code>, which are replaced by
+<code class="docutils literal notranslate"><span class="pre">pack_data.py</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reference_data/basis_sets/**/*.nw</span></code>, which is replaced by
+<code class="docutils literal notranslate"><span class="pre">basis_sets.txt</span></code> plus the pinned package.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">generated_data</span></code> branch, the merge-workflow job that updated it (and
+its two scripts), and the parts of <code class="docutils literal notranslate"><span class="pre">design.rst</span></code> that describe it.</p></li>
+</ul>
+</section>
+</section>
+<section id="further-considerations">
+<h2>Further Considerations<a class="headerlink" href="#further-considerations" title="Link to this heading"></a></h2>
+<section id="ecps">
+<h3>ECPs<a class="headerlink" href="#ecps" title="Link to this heading"></a></h3>
+<p>BSE marks 16 of the current basis sets (<code class="docutils literal notranslate"><span class="pre">seg-cc-*-pp</span></code> and
+<code class="docutils literal notranslate"><span class="pre">aug-seg-cc-*-pp</span></code>) as having ECPs. Chemist has no ECP type, and today’s
+generator silently drops the ECP blocks, so those sets ship without ECPs.
+This design does not ship them at all until Chemist can represent ECPs. When
+it can, ECP record arrays are added to <code class="docutils literal notranslate"><span class="pre">records.hpp</span></code> and the generated
+bases file.</p>
+</section>
+<section id="out-of-scope">
+<h3>Out of Scope<a class="headerlink" href="#out-of-scope" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Atomic data (<code class="docutils literal notranslate"><span class="pre">atoms_isotope.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">atoms_average.cpp</span></code>). It is generated
+the same way today and could follow this pattern later.</p></li>
+<li><p>BSE roles other than the four above (e.g., <code class="docutils literal notranslate"><span class="pre">admmfit</span></code>, <code class="docutils literal notranslate"><span class="pre">dftxfit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">guess</span></code>).</p></li>
+<li><p>User-supplied basis sets. A later design could read records with the same
+layout from a file at runtime.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../design.html" class="btn btn-neutral float-left" title="ChemCache Design" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../autoapi/data_management/index.html" class="btn btn-neutral float-right" title="data_management" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2020, NWChemEx Team.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -19,11 +19,8 @@ Submodules
    :maxdepth: 1
 
    /autoapi/data_management/generate_atomicinfo/index
-   /autoapi/data_management/generate_basis/index
-   /autoapi/data_management/generate_densities/index
    /autoapi/data_management/generate_elec_configs/index
-   /autoapi/data_management/generate_molecules/index
    /autoapi/data_management/helper_fxns/index
-   /autoapi/data_management/scrape_bse/index
+   /autoapi/data_management/pack_data/index
 
 

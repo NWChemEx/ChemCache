@@ -1,0 +1,11 @@
+<map id="cxx/src/chemcache/data/records.hpp" name="cxx/src/chemcache/data/records.hpp">
+<area shape="rect" id="Node000001" title="The records of ChemCache&#39;s embedded data." alt="" coords="107,5,285,45"/>
+<area shape="rect" id="Node000002" href="$converters_8hpp.html" title="Helpers used to turn ChemCache&#39;s embedded data into Chemist objects." alt="" coords="5,93,184,133"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="165,56,119,95,115,91,161,52"/>
+<area shape="rect" id="Node000003" href="$lookup_8hpp.html" title="Finds records in ChemCache&#39;s embedded data." alt="" coords="208,93,387,133"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="231,52,277,91,273,95,227,56"/>
+<area shape="rect" id="Node000004" href="$bases_8hpp_source.html" title=" " alt="" coords="203,181,391,221"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="300,147,300,181,295,181,295,147"/>
+<area shape="rect" id="Node000005" href="$density_8hpp_source.html" title=" " alt="" coords="198,269,397,309"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="300,235,300,269,295,269,295,235"/>
+</map>
