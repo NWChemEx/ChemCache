@@ -24,7 +24,7 @@
  *  The arrays declared here are defined in source files that
  *  utils/data_management/pack_data.py generates at configure time. Those
  *  files include only this header, so it must not include anything heavier
- *  than <cstddef> and <cstdint>. Records refer to each other by index.
+ *  than `<cstddef>` and `<cstdint>`. Records refer to each other by index.
  */
 
 namespace chemcache::data {
@@ -81,8 +81,14 @@ struct ShellRecord {
 
 /// One atom of a molecule
 struct MoleculeAtomRecord {
-    /// The Cartesian coordinates, in bohr
-    double x, y, z;
+    /// The x coordinate, in bohr
+    double x;
+
+    /// The y coordinate, in bohr
+    double y;
+
+    /// The z coordinate, in bohr
+    double z;
 
     /// The atomic number
     std::uint32_t Z;
@@ -104,32 +110,47 @@ struct DensityAtomRecord {
     std::uint64_t data_off;
 };
 
-// Basis sets. basis_roles[i] is the role of basis_names[i]. The atoms of a
-// basis set are sorted by Z.
+/// The basis sets, sorted by name. Their children are in basis_atoms.
 extern const NameRecord basis_names[];
+/// The number of elements in basis_names
 extern const std::size_t n_basis_names;
+/// The roles of the basis sets: basis_roles[i] is that of basis_names[i]
 extern const Role basis_roles[];
+/// The number of elements in basis_roles
 extern const std::size_t n_basis_roles;
+/// The elements of each basis set, sorted by Z within a set
 extern const AtomRecord basis_atoms[];
+/// The number of elements in basis_atoms
 extern const std::size_t n_basis_atoms;
+/// The shells of each element of each basis set
 extern const ShellRecord basis_shells[];
+/// The number of elements in basis_shells
 extern const std::size_t n_basis_shells;
+/// The exponents and contraction coefficients of every shell
 extern const double basis_prims[];
+/// The number of elements in basis_prims
 extern const std::size_t n_basis_prims;
 
-// Molecules. The atoms of a molecule are in the order of its file.
+/// The molecules, sorted by name. Their children are in molecule_atoms.
 extern const NameRecord molecule_names[];
+/// The number of elements in molecule_names
 extern const std::size_t n_molecule_names;
+/// The atoms of each molecule, in the order of its file
 extern const MoleculeAtomRecord molecule_atoms[];
+/// The number of elements in molecule_atoms
 extern const std::size_t n_molecule_atoms;
 
-// Atomic density matrices, named after their basis set. The elements of a
-// set are sorted by Z.
+/// The sets of atomic density matrices, sorted by the name of their basis set
 extern const NameRecord density_names[];
+/// The number of elements in density_names
 extern const std::size_t n_density_names;
+/// The elements of each set, sorted by Z within a set
 extern const DensityAtomRecord density_atoms[];
+/// The number of elements in density_atoms
 extern const std::size_t n_density_atoms;
+/// The values of every density matrix
 extern const double density_values[];
+/// The number of elements in density_values
 extern const std::size_t n_density_values;
 
 } // namespace chemcache::data

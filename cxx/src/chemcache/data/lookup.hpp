@@ -30,11 +30,19 @@ namespace chemcache::data {
 
 /// A range of NameRecord objects, usable in a range-based for loop
 struct NameRange {
+    /// The first record of the range
     const NameRecord* m_begin;
+
+    /// Just past the last record of the range
     const NameRecord* m_end;
 
+    /// The first record of the range
     const NameRecord* begin() const noexcept { return m_begin; }
+
+    /// Just past the last record of the range
     const NameRecord* end() const noexcept { return m_end; }
+
+    /// The number of records in the range
     std::size_t size() const noexcept { return m_end - m_begin; }
 };
 

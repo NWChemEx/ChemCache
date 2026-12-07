@@ -242,7 +242,7 @@ def pack_bases(names, get_basis):
     :param names: The basis sets to ship.
     :type names: list of str
     :param get_basis: Returns the BSE JSON of the basis set with a name.
-    :type get_basis: callable
+    :type get_basis: function
     :return: The source.
     :rtype: str
     """
@@ -294,7 +294,7 @@ def pack_densities(paths, get_basis):
     :param paths: The ``.dat`` files. Each is named after its basis set.
     :type paths: list of str
     :param get_basis: Returns the BSE JSON of the basis set with a name.
-    :type get_basis: callable
+    :type get_basis: function
     :return: The source.
     :rtype: str
     :raises ValueError: If an element has no basis functions in the basis
