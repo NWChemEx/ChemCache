@@ -20,7 +20,7 @@ import sys
 import parallelzone as pz
 import pytest
 
-# tests/python/utils_tests/test_scrape_bse.py imports "data_management" as a
+# tests/python/utils_tests/test_pack_data.py imports "data_management" as a
 # top-level package, but it only exists under utils/ at the repo root (not
 # installed anywhere, not a pure-Python package under the wheel). Make it
 # importable here.

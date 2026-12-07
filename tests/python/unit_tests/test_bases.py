@@ -48,6 +48,29 @@ class TestBases(unittest.TestCase):
 
         self.assertEqual(rv_bs, corr_bs)
 
+    def test_generic_atomic_basis_set(self):
+        key = "Orbital Atomic Basis"
+        self.mm.change_input(key, "basis name", "sto-3g")
+        rv_bs = self.mm.run_as(AtomicBasisSetFromZ(), key, 1)
+        self.assertEqual(rv_bs, self._h(0.0))
+
+    def test_generic_molecular_basis_set(self):
+        h = Atom("H", 1, 0.0, 0.0, 0.0, 0.0)
+        inp = Molecule()
+        inp.push_back(h)
+
+        self.mm.change_input(
+            "RI Fitting Atomic Basis", "basis name", "cc-pvdz-rifit"
+        )
+        rv_bs = self.mm.run_as(MolecularBasisSet(), "RI Fitting Basis", inp)
+        self.assertEqual(rv_bs.n_aos(), 14)
+
+    def test_wrong_role(self):
+        key = "JK Fitting Atomic Basis"
+        self.mm.change_input(key, "basis name", "cc-pvdz")
+        with self.assertRaises(ValueError):
+            self.mm.run_as(AtomicBasisSetFromZ(), key, 1)
+
     def _h(self, r):
         cs = [1.5432896730e-01, 5.3532814230e-01, 4.4463454220e-01]
         es = [3.4252509140e00, 6.2391372980e-01, 1.6885540400e-01]

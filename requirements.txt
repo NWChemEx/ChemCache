@@ -1,1 +1,1 @@
-requests
+basis_set_exchange==0.12

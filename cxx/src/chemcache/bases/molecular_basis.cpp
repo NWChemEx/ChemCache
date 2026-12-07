@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 NWChemEx-Project
+ * Copyright 2026 NWChemEx-Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,7 @@
  */
 
 #include "bases.hpp"
-#include <simde/basis_set/basis_set.hpp>
-#include <simde/types.hpp>
+#include <simde/simde.hpp>
 
 namespace chemcache {
 
@@ -25,21 +24,31 @@ using molecular_basis_t  = simde::type::ao_basis_set;
 using atomic_basis_pt    = simde::AtomicBasisSetFromZ;
 using atomic_basis_t     = simde::type::atomic_basis_set;
 
-static constexpr auto module_desc = R"(
-Molecular Basis Set
----------------------------------
+namespace {
 
-This module returns a molecular basis set for the input molecule. The basis set
-is determined by the "Atomic Basis" submodule.
-)";
-
-MODULE_CTOR(molecular_basis) {
-    description(module_desc);
-    satisfies_property_type<molecular_basis_pt>();
-    add_submodule<atomic_basis_pt>("Atomic Basis");
+std::string module_desc(data::Role role) {
+    auto name = std::string(data::role_name(role));
+    return name + " Molecular Basis Set\n" + std::string(name.size(), '-') +
+           "--------------------\n\n"
+           "Returns the basis set of a molecule, made of the atomic basis sets "
+           "the \"Atomic Basis\" submodule returns for its atoms. By default "
+           "that submodule is \"" +
+           bases_mods::atomic_basis_key(role) +
+           "\", whose \"basis name\" input selects the basis set.\n";
 }
 
-MODULE_RUN(molecular_basis) {
+} // namespace
+
+template<data::Role R>
+TEMPLATED_MODULE_CTOR(MolecularBasisModule, R) {
+    description(module_desc(R));
+    satisfies_property_type<molecular_basis_pt>();
+    add_submodule<atomic_basis_pt>("Atomic Basis")
+      .set_description("Returns the basis set of each atom");
+}
+
+template<data::Role R>
+TEMPLATED_MODULE_RUN(MolecularBasisModule, R) {
     const auto& [mol] = molecular_basis_pt::unwrap_inputs(inputs);
     auto& atoms_mod   = submods.at("Atomic Basis");
 
@@ -54,5 +63,10 @@ MODULE_RUN(molecular_basis) {
     auto rv = results();
     return molecular_basis_pt::wrap_results(rv, aobs);
 }
+
+template struct MolecularBasisModule<data::Role::orbital>;
+template struct MolecularBasisModule<data::Role::rifit>;
+template struct MolecularBasisModule<data::Role::jkfit>;
+template struct MolecularBasisModule<data::Role::optri>;
 
 } // namespace chemcache

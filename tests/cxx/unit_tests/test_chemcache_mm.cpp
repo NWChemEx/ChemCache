@@ -36,10 +36,31 @@ TEST_CASE("ChemCache plugin") {
         REQUIRE(modules.count("NWX Molecules"));
     }
 
+    SECTION("Generic and per-name modules") {
+        for(const auto* type :
+            {"Orbital", "RI Fitting", "JK Fitting", "OptRI"}) {
+            REQUIRE(modules.count(std::string(type) + " Basis"));
+            REQUIRE(modules.count(std::string(type) + " Atomic Basis"));
+        }
+        REQUIRE(modules.count("Atomic Density Matrix"));
+        REQUIRE(modules.count("SAD Density"));
+
+        // Only sto-3g keeps per-name keys
+        REQUIRE(modules.count("sto-3g atomic basis"));
+        REQUIRE(modules.count("sto-3g atomic density matrix"));
+        REQUIRE_FALSE(modules.count("cc-pvdz"));
+        REQUIRE_FALSE(modules.count("mini atomic density matrix"));
+    }
+
     SECTION("Defaults set within and across subcollections") {
         REQUIRE(modules.has_submod("sto-3g", "Atomic Basis"));
         REQUIRE(modules.has_submod("sto-3g SAD density", "Atomic Basis"));
         REQUIRE(modules.has_submod("sto-3g SAD density", "Atomic Density"));
+        for(const auto* type : {"Orbital", "RI Fitting", "JK Fitting", "OptRI"})
+            REQUIRE(
+              modules.has_submod(std::string(type) + " Basis", "Atomic Basis"));
+        REQUIRE(modules.has_submod("SAD Density", "Atomic Basis"));
+        REQUIRE(modules.has_submod("SAD Density", "Atomic Density"));
         REQUIRE(modules.has_submod("NWX Molecules", "Atoms"));
         REQUIRE_FALSE(
           modules.has_submod("sto-3g atomic density matrix", "UQ Initializer"));
