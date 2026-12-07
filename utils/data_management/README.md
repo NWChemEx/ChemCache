@@ -17,26 +17,21 @@
 Data Management
 ===============
 
-The scripts in this directory are used to populate the `reference_data`
-directory and then generate source code from that data.
+`pack_data.py` turns ChemCache's reference data into C++ source. CMake runs it
+at configure time, so there is normally no need to run it by hand. To look at
+the generated source, run it from the repository root (it needs the pinned
+`basis_set_exchange` package, see `requirements.txt` at the repo root):
 
-To Test generate_basis.py Locally
-=================================
+```
+python3 utils/data_management/pack_data.py bases \
+    reference_data/basis_sets.txt bases_data.cpp
+python3 utils/data_management/pack_data.py molecules \
+    reference_data/molecules molecules_data.cpp
+python3 utils/data_management/pack_data.py densities \
+    reference_data/atomic_densities reference_data/basis_sets.txt \
+    densities_data.cpp
+```
 
-We strongly recommend testing in a git branch you can delete (these commands
-will create A LOT of files that you don't want to track)
-
-1. Get the data. Try running (in the root of the repo):
-   ```
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install -r utils/data_management/requirements.txt
-   .github/scripts/download_reference_data.sh
-   ```
-2. Run generate_basis.py
-   ```
-   PYTHONPATH=/path/to/chemcache/utils \
-   python3 generate_basis.py \
-   -a /path/to/reference_data/physical_data \
-   _bases src/chemcache/bases/
-   ```
+To ship another basis set, add its Basis Set Exchange name to
+`reference_data/basis_sets.txt`. The atomic data (masses, isotopes, ...) is
+still generated with `generate_atomicinfo.py` and committed.

@@ -30,7 +30,8 @@ using tensor_t        = simde::type::tensor;
 
 namespace {
 
-// Pull out nuclear-nuclear interaction term, if there is one.
+// Finds the electron-nuclear attraction term of a Hamiltonian, whose nuclei
+// are the nuclei of the system. m_pv stays null if there is no such term.
 struct GrabNuclear : chemist::qm_operator::OperatorVisitor {
     using V_en_type = simde::type::V_en_type;
 
@@ -43,22 +44,42 @@ struct GrabNuclear : chemist::qm_operator::OperatorVisitor {
 
 } // namespace
 
-MODULE_CTOR(sad_density) {
+static constexpr auto driver_desc = R"(
+Superposition of Atomic Densities
+---------------------------------
+
+Makes an initial density by placing the "Atomic Density" submodule's density
+matrix of each nucleus on the diagonal, in the basis set the "Atomic Basis"
+submodule returns. The "basis name" input is forwarded to the "basis name"
+inputs of the "Orbital Atomic Basis" and "Atomic Density Matrix" modules.
+)";
+
+DRIVER_CTOR(SADDensityDriver) {
+    description(driver_desc);
     satisfies_property_type<sad_rho_pt>();
-    add_submodule<atomic_den_pt>("Atomic Density");
-    add_submodule<atomic_basis_pt>("Atomic Basis");
+    add_input<std::string>("basis name")
+      .set_description("The basis set of the density, e.g., \"sto-3g\"")
+      .set_target(bases_mods::atomic_basis_key(data::Role::orbital),
+                  "basis name")
+      .set_target(density_mods::atomic_density_key, "basis name");
+    add_submodule<atomic_den_pt>("Atomic Density")
+      .set_description("Returns the density matrix of each atom");
+    add_submodule<atomic_basis_pt>("Atomic Basis")
+      .set_description("Returns the basis set of each atom");
 }
 
-MODULE_RUN(sad_density) {
+DRIVER_RUN(SADDensityDriver) {
     const auto& [H]   = sad_rho_pt::unwrap_inputs(inputs);
     auto& atom_dm_mod = submods.at("Atomic Density");
     auto& atom_bs_mod = submods.at("Atomic Basis");
 
-    // get atomic info from H
+    // The nuclei come from the electron-nuclear attraction term of H
     GrabNuclear visitor;
     H.visit(visitor);
     if(visitor.m_pv == nullptr)
-        throw std::runtime_error("No nuclear terms for SAD density generation");
+        throw std::runtime_error(
+          "SAD density: the Hamiltonian has no electron-nuclear attraction "
+          "term to take the nuclei from");
     const auto nuclei = visitor.m_pv->get_rhs_particle();
 
     // Aggregate basis sets and tensors from centers

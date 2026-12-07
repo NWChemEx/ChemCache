@@ -12,6 +12,8 @@
 .. See the License for the specific language governing permissions and
 .. limitations under the License.
 
+.. _ed_design:
+
 ######################
 Embedded Data Strategy
 ######################
@@ -20,10 +22,6 @@ This page describes how ChemCache stores its reference data (basis sets,
 molecules, and atomic density matrices) inside the ChemCache library, and how
 that data becomes Chemist objects at runtime.
 
-.. note::
-
-   This is a design proposal. None of it is implemented yet. The current
-   implementation is described on the parent page.
 
 *****************
 Executive Summary
@@ -225,19 +223,19 @@ Basis sets
    Pinning to an exact version (``basis_set_exchange==0.12`` at the time of
    writing) satisfies the :ref:`ed_reproducible` requirement. A committed text
    file, ``reference_data/basis_sets.txt``, lists the basis sets to ship, one
-   BSE name per line. Its initial contents are the current list: the 92 sets in
-   ``reference_data/basis_sets`` plus ``sto-3g`` and ``mini``, minus the 16
-   ``*-pp`` sets (see `ECPs`_). That leaves 78 sets. In BSE 0.12, all 94
-   current names exist, and their roles are 50 non-ECP orbital, 18 ``rifit``,
-   3 ``jkfit``, and 7 ``optri``.
+   BSE name per line. Its initial contents are the 92 sets ChemCache used to
+   download from the BSE, plus ``sto-3g`` and ``mini``, minus the 16 ``*-pp``
+   sets (see `ECPs`_). That leaves 78 sets. In BSE 0.12, all 94 names exist,
+   and their roles are 50 non-ECP orbital, 18 ``rifit``, 3 ``jkfit``, and 7
+   ``optri``.
 
 Molecules
    The committed ``reference_data/molecules/*.xyz`` files, unchanged.
 
 Atomic densities
-   The committed ``reference_data/atomic_densities/*.dat`` files,
-   unchanged. Each file is named after the basis set its matrices are
-   expressed in.
+   The committed ``reference_data/atomic_densities/*.dat`` files. Each file is
+   named after the basis set its matrices are expressed in. Only H through Ca
+   (Z <= 20) are provided.
 
 The ``basis_set_exchange`` package is a hard build requirement. It goes in
 ``pyproject.toml``'s ``[build-system].requires`` and in ``requirements.txt``.
@@ -252,7 +250,11 @@ script is responsible for generating files in a way that makes them as easy to
 parse/compile as possible. CMake runs it with ``execute_process`` at configure
 time. The input files and the script
 itself are added to ``CMAKE_CONFIGURE_DEPENDS``, so editing them triggers a
-re-configure. The generated files are never committed.
+re-configure. The generated files are never committed, and a file is only
+rewritten if its contents change, so re-configuring does not trigger a
+rebuild. The packer refuses to run with any ``basis_set_exchange`` other than
+the version in its ``BSE_VERSION`` constant, which must match the pin in
+``pyproject.toml``.
 
 The packer does all parsing, validation, and normalization, so the C++ side
 only ever sees finished records:
@@ -281,8 +283,9 @@ Molecules
 Atomic densities
    Parse each ``.dat``. For every element, check that the matrix is square
    and that its dimension equals the number of AOs that element has in the
-   basis set of the same name. Mismatches are errors. See the open questions
-   for current data that fails this check.
+   basis set of the same name. Mismatches, and elements the basis set does not
+   cover, are errors. Element symbols in ``.xyz`` and ``.dat`` files are
+   looked up with the ``basis_set_exchange`` package's element table.
 
 Data Layout
 ===========
@@ -403,21 +406,26 @@ New, hand-written code in ``cxx/src/chemcache/data/``:
    ``find_basis(std::string_view)``, ``find_molecule(std::string_view)``,
    and ``find_density(std::string_view)`` use ``std::lower_bound`` over the
    sorted name arrays and return ``const NameRecord*`` (``nullptr`` if the
-   name is absent). ``find_atom(const NameRecord&, Z)`` does the same over a
-   set's Z-sorted children. ``basis_role(const NameRecord&)`` returns
-   ``basis_roles[&record - basis_names]``. ``basis_names()`` and similar
-   functions give registration a range over each name array.
+   name is absent). ``find_basis_atom(const NameRecord&, Z)`` and
+   ``find_density_atom(const NameRecord&, Z)`` do the same over a set's
+   Z-sorted children. ``basis_role(const NameRecord&)`` returns
+   ``basis_roles[&record - basis_names]``, and ``role_name(Role)`` the name
+   used in module keys (``"Orbital"``, ``"RI Fitting"``, ``"JK Fitting"``,
+   ``"OptRI"``). ``basis_sets()``, ``molecules()``, and ``density_sets()``
+   return a range over each name array.
 
 ``converters.hpp`` / ``converters.cpp``
-   - ``make_atomic_basis_set(name, Z) -> simde::type::atomic_basis_set``.
-     It builds each shell with Chemist's iterator constructor
-     (``shell_t(pure, l, c, c + n, e, e + n, r0)``), passing pointers into
-     ``basis_prims`` as iterators, so no intermediate vectors are created.
-   - ``make_molecule(name, atom_module) -> simde::type::molecule``. It gets each
-     atom from the ``"Atoms"`` submodule, as today, and sets its
-     coordinates.
-   - ``make_atomic_density(name, Z) -> simde::type::tensor``. It copies the
-     n_ao x n_ao block into a ``tensorwrapper::buffer::Contiguous``.
+   - ``make_atomic_basis_set(const NameRecord&, Z) ->
+     simde::type::atomic_basis_set``. It builds each shell with Chemist's
+     iterator constructor (``shell_t(pure, l, c, c + n, e, e + n, r0)``),
+     passing pointers into ``basis_prims`` as iterators, and throws
+     ``std::out_of_range`` if the basis set does not cover the element.
+   - ``make_molecule(const NameRecord&) -> molecule_data``, a ``std::pair`` of
+     the atoms' atomic numbers and their coordinates (``std::array<double,
+     3>``, in bohr). The ``"NWX Molecules"`` module makes each atom with its
+     ``"Atoms"`` submodule and sets its coordinates.
+   - ``make_atomic_density(const NameRecord&, Z) -> simde::type::tensor``. It
+     copies the n_ao x n_ao block into a ``tensorwrapper::buffer::Contiguous``.
 
 Only the requested basis set and element is ever turned into Chemist objects,
 so nothing is converted at startup.
@@ -436,9 +444,10 @@ templates:
    - Adds a module-specific input ``"basis name"`` (``std::string``).
    - Run: look up the name. Throw if it is absent, or if its role is not
      ``R``. The role-mismatch message names the module that serves that role,
-     e.g., ``"cc-pvdz-rifit" is an RI fitting basis set; use "RI Fitting
-     Atomic Basis"``. Then call ``make_atomic_basis_set``. Throw
-     ``std::out_of_range`` if the element is missing.
+     e.g., ``The basis set "cc-pvdz" has the role Orbital, not RI Fitting.
+     Use the "Orbital Atomic Basis" module.`` Then call
+     ``make_atomic_basis_set``, which throws ``std::out_of_range`` if the
+     element is missing.
 
 ``MolecularBasisModule<Role R>``
    - Satisfies ``simde::MolecularBasisSet``.
@@ -465,8 +474,14 @@ Atomic density modules
 
 ``SADDensityDriver``
    - Today's ``sad_density``, as a driver module, with a ``"basis name"`` input.
+   - Takes the nuclei from the electron-nuclear attraction term of the
+     Hamiltonian (found with an operator visitor), and throws if there is no
+     such term.
    - ``"basis name"`` is wired to the ``"basis name"`` inputs of the
-     ``"Atomic Density"`` and ``"Atomic Basis"`` submodules.
+     ``"Atomic Density"`` and ``"Atomic Basis"`` submodules. A driver's
+     ``set_target`` names its targets by module key, so the driver forwards to
+     the generic ``"Orbital Atomic Basis"`` and ``"Atomic Density Matrix"``
+     modules, and both SAD modules bind those as their submodules.
 
 Molecules module
 ----------------
@@ -479,12 +494,11 @@ replaced by ``find_molecule``.
 Registration
 ------------
 
-``load_modules`` iterates over each name array, so no registration code is
-generated. Every class is registered twice: once generically,
-where the caller sets ``"basis name"``, and once per name, with
-``"basis name"`` pre-bound through ``ModuleManager::change_input``. The role is
-known only at runtime, so a ``switch`` on ``Role`` picks the template
-instantiation.
+Every class is registered once generically, where the caller sets
+``"basis name"``. Following :ref:`ed_compatible`, the sto-3g modules are also
+registered under their old keys, with ``"basis name"`` pre-bound to
+``"sto-3g"`` through ``ModuleMap::change_input``. No other basis set has
+per-name keys. Registration is hand-written; nothing is generated.
 
 .. list-table::
    :header-rows: 1
@@ -492,45 +506,54 @@ instantiation.
 
    * - Class
      - Generic key
-     - Per-name key (``"basis name"`` bound)
+     - sto-3g key (``"basis name"`` bound)
    * - ``MolecularBasisModule<orbital>``
      - ``"Orbital Basis"``
-     - ``"<name>"`` (e.g., ``"cc-pvdz"``)
+     - ``"sto-3g"``
    * - ``AtomicBasisModule<orbital>``
      - ``"Orbital Atomic Basis"``
-     - ``"<name> atomic basis"``
+     - ``"sto-3g atomic basis"``
    * - ``MolecularBasisModule<rifit>``
      - ``"RI Fitting Basis"``
-     - ``"<name>"`` (e.g., ``"cc-pvdz-rifit"``)
+     -
    * - ``AtomicBasisModule<rifit>``
      - ``"RI Fitting Atomic Basis"``
-     - ``"<name> atomic basis"``
+     -
    * - ``MolecularBasisModule<jkfit>``
      - ``"JK Fitting Basis"``
-     - ``"<name>"``
+     -
    * - ``AtomicBasisModule<jkfit>``
      - ``"JK Fitting Atomic Basis"``
-     - ``"<name> atomic basis"``
+     -
    * - ``MolecularBasisModule<optri>``
      - ``"OptRI Basis"``
-     - ``"<name>"``
+     -
    * - ``AtomicBasisModule<optri>``
      - ``"OptRI Atomic Basis"``
-     - ``"<name> atomic basis"``
+     -
    * - ``AtomicDensityModule``
      - ``"Atomic Density Matrix"``
-     - ``"<name> atomic density matrix"``
+     - ``"sto-3g atomic density matrix"``
    * - ``SADDensityDriver``
      - ``"SAD Density"``
-     - ``"<name> SAD density"``
+     - ``"sto-3g SAD density"``
 
-Default submodules keep today's wiring:
+Default submodules:
 
-- ``"<name>"`` uses ``"<name> atomic basis"``.
-- ``"<name> SAD density"`` uses ``"<name> atomic basis"`` and ``"<name> atomic
-  density matrix"``.
-- The generic molecular and SAD modules use the generic atomic modules of
-  the same role.
+- Each generic molecular module uses the generic atomic module of its role,
+  and ``"sto-3g"`` uses ``"sto-3g atomic basis"``.
+- Both SAD modules use ``"Orbital Atomic Basis"`` and ``"Atomic Density
+  Matrix"``, which the driver's ``"basis name"`` is forwarded to.
+- Both atomic density modules get their ``"UQ Initializer"`` from the
+  ``integrals`` plugin, if it is loaded.
+
+A user selects a basis set by setting ``"basis name"`` on the atomic module,
+e.g., in Python:
+
+.. code-block:: python
+
+   mm.change_input("RI Fitting Atomic Basis", "basis name", "cc-pvdz-rifit")
+   aux = mm.run_as(simde.MolecularBasisSet(), "RI Fitting Basis", molecule)
 
 Python
 ======
@@ -550,8 +573,8 @@ What Goes Away
   ``pack_data.py``.
 - ``reference_data/basis_sets/**/*.nw``, which is replaced by
   ``basis_sets.txt`` plus the pinned package.
-- The ``generated_data`` branch, and the parts of ``design.rst`` that
-  describe it.
+- The ``generated_data`` branch, the merge-workflow job that updated it (and
+  its two scripts), and the parts of ``design.rst`` that describe it.
 
 **********************
 Further Considerations

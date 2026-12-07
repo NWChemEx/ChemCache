@@ -109,3 +109,68 @@ TEST_CASE("Molecular Basis Set") {
     auto rv = mol_bs_mod.run_as<molecular_basis_pt>(in);
     REQUIRE(rv == corr);
 }
+
+TEST_CASE("Generic atomic basis set modules") {
+    pluginplay::ModuleManager mm;
+    mm.load_plugin<chemcache::ChemCache>();
+    auto& orbital = mm.at("Orbital Atomic Basis");
+    atomic_number_t Z{1};
+
+    SECTION("Same result as the per-name module") {
+        orbital.change_input("basis name", std::string("sto-3g"));
+        auto corr = mm.at("sto-3g atomic basis").run_as<atomic_basis_pt>(Z);
+        REQUIRE(orbital.run_as<atomic_basis_pt>(Z) == corr);
+    }
+
+    SECTION("Each role selects its own basis sets") {
+        using pair_t = std::pair<std::string, std::string>;
+        for(const auto& [key, name] :
+            {pair_t{"Orbital Atomic Basis", "cc-pvdz"},
+             pair_t{"RI Fitting Atomic Basis", "cc-pvdz-rifit"},
+             pair_t{"JK Fitting Atomic Basis", "cc-pvtz-jkfit"},
+             pair_t{"OptRI Atomic Basis", "aug-cc-pvdz-optri"}}) {
+            auto& mod = mm.at(key);
+            mod.change_input("basis name", name);
+            auto rv = mod.run_as<atomic_basis_pt>(Z);
+            REQUIRE(rv.basis_set_name() == name);
+        }
+    }
+
+    SECTION("Wrong role") {
+        auto& rifit = mm.at("RI Fitting Atomic Basis");
+        rifit.change_input("basis name", std::string("cc-pvdz"));
+        REQUIRE_THROWS_MATCHES(
+          rifit.run_as<atomic_basis_pt>(Z), std::invalid_argument,
+          Message("The basis set \"cc-pvdz\" has the role Orbital, not RI "
+                  "Fitting. Use the \"Orbital Atomic Basis\" module."));
+    }
+
+    SECTION("Unknown basis set") {
+        orbital.change_input("basis name", std::string("not a basis"));
+        REQUIRE_THROWS_MATCHES(
+          orbital.run_as<atomic_basis_pt>(Z), std::out_of_range,
+          Message("ChemCache has no basis set named \"not a basis\""));
+    }
+}
+
+TEST_CASE("Generic molecular basis set modules") {
+    pluginplay::ModuleManager mm;
+    mm.load_plugin<chemcache::ChemCache>();
+
+    atom_t h1{"H", 1, 0.0, 1.0, 1.0, 1.0};
+    atom_t h2{"H", 1, 0.0, 2.0, 2.0, 2.0};
+    molecule_t in{h1, h2};
+
+    mm.change_input("RI Fitting Atomic Basis", "basis name",
+                    std::string("cc-pvdz-rifit"));
+    auto rv = mm.at("RI Fitting Basis").run_as<molecular_basis_pt>(in);
+
+    auto& atom_mod = mm.at("RI Fitting Atomic Basis");
+    auto h         = atom_mod.run_as<atomic_basis_pt>(atomic_number_t{1});
+    molecular_basis_t corr;
+    for(auto r : {1.0, 2.0}) {
+        for(auto i : {0, 1, 2}) h.center().coord(i) = r;
+        corr.add_center(h);
+    }
+    REQUIRE(rv == corr);
+}
